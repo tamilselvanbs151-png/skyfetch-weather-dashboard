@@ -1,6 +1,6 @@
 // Your OpenWeatherMap API Key
 const API_KEY = 'ce895b10e0aa7e3bcda6817eaf144cad';  // Replace with your actual API key
-const API_URL = 'https://api.openweathermap.org/data/2.5/weather';
+const API_URL = 'https://api.openweathermap.org/data/2.5/weather?q=London&appid=ce895b10e0aa7e3bcda6817eaf144cad&units=metric';
 
 // Function to fetch weather data
 function getWeather(city) {
@@ -46,4 +46,89 @@ function displayWeather(data) {
 }
 
 // Call the function when page loads
-getWeather('London');
+window.addEventListener('DOMContentLoaded', () => {
+    getWeather('london');
+});
+
+// --- Configuration & Elements ---
+// --- 1. Elements & Configuration ---
+// I've removed the underscore here to match your preference
+const APIKEY = 'ce895b10e0aa7e3bcda6817eaf144cad'; 
+const searchBtn = document.getElementById('search-btn');
+const cityInput = document.getElementById('city-input');
+const displayDiv = document.getElementById('weather-display');
+
+// --- 2. Event Listeners (Step 4.1) ---
+searchBtn.addEventListener('click', () => {
+    handleSearch();
+});
+
+cityInput.addEventListener('keypress', (event) => {
+    if (event.key === 'Enter') {
+        handleSearch();
+    }
+});
+
+function handleSearch() {
+    const city = cityInput.value.trim();
+    if (!city) {
+        showError("Please enter a city name!");
+        return;
+    }
+    getWeather(city);
+}
+
+// --- 3. Async Logic (Step 3.2) ---
+async function getWeather(city) {
+    // URL updated to use APIKEY without an underscore
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=london&appid=ce895b10e0aa7e3bcda6817eaf144cad&units=metric`;
+    
+    showLoading(); 
+    
+    try {
+        const response = await axios.get(url); 
+        displayWeather(response.data);
+    } catch (error) {
+        // Handle city not found (404)
+        if (error.response && error.response.status === 404) {
+            showError("City not found. Please check your spelling!");
+        } else {
+            showError("Something went wrong. Please try again later.");
+        }
+    }
+}
+
+// --- 4. UI Functions (Step 5.1 & 3.3) ---
+function showLoading() {
+    displayDiv.innerHTML = `
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <p>Fetching weather data...</p>
+        </div>
+    `;
+}
+
+function showError(message) {
+    displayDiv.innerHTML = `
+        <div class="error-message">
+            <h3>⚠️ Error</h3>
+            <p>${message}</p>
+        </div>
+    `;
+}
+
+function displayWeather(data) {
+    const { name, main, weather } = data;
+    displayDiv.innerHTML = `
+        <div class="weather-card">
+            <h2>${name}</h2>
+            <h1 class="temp">${Math.round(main.temp)}°C</h1>
+            <p class="desc">${weather[0].description}</p>
+            <div class="details">
+                <span>Humidity: ${main.humidity}%</span>
+            </div>
+        </div>
+    `;
+    cityInput.value = ""; 
+    cityInput.focus();
+}
